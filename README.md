@@ -1,10 +1,10 @@
 # zenLife for Obsidian (`gavintux/zenlife-obsidian`)
 
-> A curated collection of **6 Agent Skills** and **starter templates/Bases** for **Obsidian** workflows — multi-format file importing, business card CRM, wikilink expansion, daily inbox synthesis, low-entropy periodic reviews, and authentic personal-voice writing with self-gap auditing.
+> A curated collection of **7 Agent Skills** and **starter templates/Bases** for **Obsidian** workflows — multi-format file importing, business card CRM, wikilink expansion, daily inbox synthesis, low-entropy periodic reviews, authentic personal-voice writing with self-gap auditing, and publication-grade Excalidraw visual thinking diagrams (Mind Map, Concept Map, Flowchart, Systems Map / CLD).
 >
-> 一套專為 **Obsidian** 知識庫打造的 AI Agent Skills 與開箱範本集合，涵蓋外部文件轉檔匯入、名片拍照建檔、雙向連結詞條擴充、每日收件匣靈感彙整、日／週／月深度復盤，以及「個人風格寫作與定稿回寫演化」，遵循 [Agent Skills](https://agentskills.io/) 開放標準，相容 Antigravity、Claude Code、Gemini CLI、Cursor 等 AI 工具。
+> 一套專為 **Obsidian** 知識庫打造的 AI Agent Skills 與開箱範本集合，涵蓋外部文件轉檔匯入、名片拍照建檔、雙向連結詞條擴充、每日收件匣靈感彙整、日／週／月深度復盤、個人風格寫作與定稿回寫演化，以及「四大視覺思考 Excalidraw 繪圖引擎（心智圖、概念圖、流程圖、系統思考圖）」，遵循 [Agent Skills](https://agentskills.io/) 開放標準，相容 Antigravity、Claude Code、Gemini CLI、Cursor 等 AI 工具。
 
-**快速導覽**：[關於 zenLife](#關於-zenlife-about-zenlife) · [新手 5 步驟無痛安裝](#新手-5-步驟無痛安裝與設定-getting-started) · [既有使用者更新指南](#既有使用者升級與版本更新指南-upgrading) · [收錄 6 個 Skills 一覽](#收錄-6-個-skills-一覽-included-skills) · [各 Skill 快速使用指南](#各-skill-快速使用指南-quick-start) · [建議 Vault 結構](#客製化與建議-vault-結構-customization) · [開箱範本包](#初學者開箱範本包-starter-templates--bases) · [推薦外掛與延伸 Skills](#推薦搭配的-obsidian-外掛程式-recommended-obsidian-plugins)
+**快速導覽**：[關於 zenLife](#關於-zenlife-about-zenlife) · [新手 5 步驟無痛安裝](#新手-5-步驟無痛安裝與設定-getting-started) · [既有使用者更新指南](#既有使用者升級與版本更新指南-upgrading) · [收錄 7 個 Skills 一覽](#收錄-7-個-skills-一覽-included-skills) · [各 Skill 快速使用指南](#各-skill-快速使用指南-quick-start) · [建議 Vault 結構](#客製化與建議-vault-結構-customization) · [開箱範本包](#初學者開箱範本包-starter-templates--bases) · [推薦外掛與延伸 Skills](#推薦搭配的-obsidian-外掛程式-recommended-obsidian-plugins)
 
 ---
 
@@ -93,6 +93,7 @@
 - wiki/概念/
 - wiki/綜合/
 - Daily/
+- Excalidraw/
 - Notes/
 - Templates/
 - Attachment/cards/
@@ -127,7 +128,7 @@
 
 ---
 
-### 步驟 4：安裝本倉庫的 6 個 Skills
+### 步驟 4：安裝本倉庫的 7 個 Skills
 
 你可以選擇**方式 A（對 AI 說話安裝，最適合新手）**或**方式 B（終端機一鍵指令）**：
 
@@ -139,7 +140,7 @@
    > 亦可於終端機直接安裝：`npx skills add vercel-labs/skills@find-skills`
 2. 接著在對話框中輸入：
    ```text
-   幫我從 gavintux/zenlife-obsidian 安裝全部 6 個 Obsidian skills 到目前資料夾
+   幫我從 gavintux/zenlife-obsidian 安裝全部 7 個 Obsidian skills 到目前資料夾
    ```
 
 #### 方式 B：透過終端機 [Skills CLI (`npx skills`)](https://skills.sh/) 一鍵安裝
@@ -158,6 +159,7 @@ npx skills add gavintux/zenlife-obsidian --skill obsidian-wikilink-expander -g
 npx skills add gavintux/zenlife-obsidian --skill obsidian-daily-review -g
 npx skills add gavintux/zenlife-obsidian --skill obsidian-review -g
 npx skills add gavintux/zenlife-obsidian --skill write-in-my-voice -g
+npx skills add gavintux/zenlife-obsidian --skill obsidian-thinking-diagrams -g
 ```
 
 > 亦可透過 `npx skills find` 搜尋：`npx skills find obsidian --owner gavintux`
@@ -183,10 +185,11 @@ npx skills add gavintux/zenlife-obsidian --skill write-in-my-voice -g
    - 在 `00inbox/` 隨手寫一篇今天的小筆記，對 Agent 說：`彙整今日`
    - 丟幾句今天發生的事給 Agent，說：`幫我用我的風格寫一篇社群短文`
    - 晚間對 Agent 說：`復盤今日`
+   - 挑一篇筆記對 Agent 說：`幫我把 @某篇筆記.md 畫成心智圖`（或概念圖、流程圖、系統思考圖）
 
 ---
 
-## 收錄 6 個 Skills 一覽 (Included Skills)
+## 收錄 7 個 Skills 一覽 (Included Skills)
 
 | Skill | 功能簡介 | 主要特色 | 適用情境 |
 | :--- | :--- | :--- | :--- |
@@ -196,6 +199,7 @@ npx skills add gavintux/zenlife-obsidian --skill write-in-my-voice -g
 | **[`obsidian-daily-review`](./skills/obsidian-daily-review/SKILL.md)** | 每日收件匣靈感與語音隨記彙整（v1.6） | 掃描 `00inbox/` 當日或指定日期筆記，自動對齊風格憲法產出白話短段彙整、標註 SOP 候選與 1–3 項行動，支援同日增量追加與安全封存（另附選用 Apple 捷徑） | 每日清空 Inbox、整理語音轉文字碎片靈感 |
 | **[`obsidian-review`](./skills/obsidian-review/SKILL.md)** | 日／週／月週期閉環復盤（v3.2） | 整合 Vault 變更筆記、風格憲法與選用 Google Calendar / Tasks，以去顧問腔白話語氣、收穫心態、一事深盤、3 日滯留待辦斷捨離生成精煉復盤 | 每日晚間復盤、每週／每月回顧與行動校準 |
 | **[`write-in-my-voice`](./skills/write-in-my-voice/SKILL.md)** | 個人風格寫作、差距審計與演化（v1.1） | 內建一鍵初始化 `AboutMe` 4 份個人基準檔，經「初稿 → 6 項自我差距審計 → 改寫二稿」產出去 AI 味文章；支援社群短文（自動風險去識別化）、實名日誌寫入、長文與定稿回寫演化 | 寫社群貼文、潤飾文章、記錄實名日誌、持續養成專屬文風 |
+| **[`obsidian-thinking-diagrams`](./skills/obsidian-thinking-diagrams/SKILL.md)** | 四大視覺思考 Excalidraw 繪圖引擎（v1.0） | 內建 4 顆零依賴 Python 3 排版引擎與 4 份繪圖規準，一鍵產出**心智圖、概念圖、流程圖／泳道圖、系統思考圖（CLD）**；內建 LZ-String 壓縮、8 碼文字 ID 與 `--strict` 零碰撞／極性奇偶自動驗證 | 讀書與知識架構視覺化、跨部門 SOP 泳道圖、複雜問題因果迴路與槓桿點剖析 |
 
 > **三技能連動亮點**：只要在 Vault 維護一份 `02領域/AboutMe/Judgment/我的寫作風格憲法.md`，**`write-in-my-voice`**、**`obsidian-daily-review`** 與 **`obsidian-review`** 都會自動讀取同一份活文件作為語氣基準，實現「全庫去 AI 味、越用越像你」。
 
@@ -283,6 +287,23 @@ npx skills add gavintux/zenlife-obsidian --skill write-in-my-voice -g
   - [`我的簡歷-範本.md`](./skills/write-in-my-voice/assets/%E6%88%91%E7%9A%84%E7%B0%A1%E6%AD%B7-%E7%AF%84%E6%9C%AC.md)
   - [`我的個性-範本.md`](./skills/write-in-my-voice/assets/%E6%88%91%E7%9A%84%E5%80%8B%E6%80%A7-%E7%AF%84%E6%9C%AC.md)
 
+### 7. `obsidian-thinking-diagrams` — 四大視覺思考 Excalidraw 繪圖引擎（v1.0）
+
+將筆記、大綱或複雜議題，透過**四顆純 Python 3 標準庫（零外部相依）繪圖引擎**直接生成可在 Obsidian Excalidraw 編輯、零重疊且通過 `--strict` 幾何／語意驗證的專業視覺思考圖表（同步支援 Obsidian `.excalidraw.md`、Standard `.excalidraw` 與 Animated `.animate.excalidraw` 三種輸出模式）：
+
+- **四大內建繪圖引擎與方法論規準**：
+  - **心智圖（`mindmap_engine.py`）**：嚴守心智圖法十大規準（≤9 字精煉關鍵字、MECE、1 點鐘順時鐘展開、六頂思考帽主支同色、底線式節點、9 點 Smoothstep 零過衝曲線、分級字號 `24/20/16/14px`、重點向量圖示、跨階層虛線關連線與摘要括號膠囊框）。
+  - **概念圖（`conceptmap_engine.py`）**：依循諾瓦克（Joseph D. Novak）概念圖規準（頂部焦點問題、由上而下真圖階層允許多父節點、Barycenter 防交叉排序、**每條箭頭必填連接詞構成完整命題**與虛線交叉連結）。
+  - **流程圖／泳道圖（`flowchart_engine.py`）**：完整實作 ANSI／ISO 5807:1985 九大標準幾何符號（起止膠囊、處理、決策菱形、I/O 平行四邊形、已定義子流程、資料庫、檔案、人工操作、初始化）、決策雙分支檢核、跨部門垂直泳道與外側回溯通道（零穿框）。
+  - **系統思考圖／因果迴路圖（`systems_map_engine.py`）**：中性可升降名詞變數、四種節點樣式（變數／存量方框／平衡目標／綠色對策）、單向平滑曲線箭頭與 `+`/`−` 極性徽章、`//` 時間延遲、**自動驗算 `R`/`B` 負號奇偶**、自動迴路排版與底部系統敘事／基模／槓桿卡片。
+- **觸發指令範例**：
+  - `幫我把 @某篇讀書筆記.md 畫成心智圖`
+  - `繪製概念圖：概念圖如何促進有意義的學習？`
+  - `把這份 SOP 畫成跨部門泳道流程圖`
+  - `幫我用系統思考圖（因果迴路圖）剖析這個反覆發生的問題`
+- **可攜式內建規準與自訂覆寫**：四份繪圖規準（[`mindmap-rules.md`](./skills/obsidian-thinking-diagrams/references/mindmap-rules.md)、[`conceptmap-rules.md`](./skills/obsidian-thinking-diagrams/references/conceptmap-rules.md)、[`flowchart-rules.md`](./skills/obsidian-thinking-diagrams/references/flowchart-rules.md)、[`systems-map-rules.md`](./skills/obsidian-thinking-diagrams/references/systems-map-rules.md)）已內建於 `references/` 開箱即用；若 Vault 內 `.agents/rules/` 有自訂規準檔則優先讀取覆寫。
+- **搭配建議**：請於 Obsidian 安裝社群外掛 **Excalidraw** 以直接檢視與編輯產出的 `.excalidraw.md` 畫布。
+
 ---
 
 ## 客製化與建議 Vault 結構 (Customization)
@@ -312,6 +333,7 @@ YourVault/
 │   ├── 概念/                          # 概念條目
 │   └── 綜合/                          # 跨主題綜合條目
 ├── Daily/                            # 每日筆記（write-in-my-voice 模式 B 寫入目標）
+├── Excalidraw/                       # 視覺思考圖表輸出位置（obsidian-thinking-diagrams）
 ├── Notes/                            # 原子筆記與復盤日誌輸出位置
 ├── Templates/                        # 自訂筆記範本與 Bases 視圖
 └── Attachment/cards/                 # 名片圖片歸檔位置
@@ -393,7 +415,7 @@ YourVault/
 
 > **延伸推薦（選用）**：
 > - **Obsidian Web Clipper**（瀏覽器擴充功能）：官方網頁剪藏工具，可直接將網頁文章轉存為乾淨的 Markdown 至 `03資料/Clippings/`，作為 LLM-Wiki 的主要輸入來源。
-> - **Excalidraw**：在 Obsidian 內檢視與編輯手繪風格架構圖／流程圖，與 `excalidraw-diagram` Skill 搭配效果最佳。
+> - **Excalidraw**：在 Obsidian 內檢視與編輯手繪風格圖表，搭配本倉庫內建的 `obsidian-thinking-diagrams`（心智圖、概念圖、流程圖、系統思考圖）效果最佳。
 > - **Periodic Notes**：擴充原生每日筆記功能，支援週誌（Weekly）與月誌（Monthly），與 `obsidian-review` 的日／週／月閉環復盤無縫銜接。
 > - **QuickAdd**：設定快捷鍵快速捕捉靈感寫入 `00inbox/`，大幅降低日常收集阻力。
 
@@ -401,7 +423,7 @@ YourVault/
 
 ## 推薦搭配的其他 Skills (Recommended Companion Skills)
 
-除了本倉庫收錄的 6 個 Skills 外，推薦一併安裝以下生態系 Skills，補齊 CLI 操作、網頁擷取、Bases 視圖、視覺化圖表與白板創作能力：
+除了本倉庫收錄的 7 個 Skills 外，推薦一併安裝以下生態系 Skills，補齊 CLI 操作、網頁擷取、Bases 視圖與更多通用視覺化／白板創作能力：
 
 | # | Skill 名稱 | 功能與搭配情境 |
 | :---: | :--- | :--- |
@@ -410,7 +432,7 @@ YourVault/
 | 03 | **`defuddle`** | 從 HTML 網頁精準萃取乾淨的 Markdown 正文，適合整理網頁剪藏素材至 `03資料/Clippings/`。 |
 | 04 | **`obsidian-bases`** | 建立與編輯 Obsidian Bases（`.base`）資料庫視圖、篩選器、公式與摘要（呼應 `Cards.base`、`Review.base`）。 |
 | 05 | **`obsidian-markdown`** | 精準撰寫與維護 Obsidian Flavored Markdown（雙向連結、嵌入、Callouts、Properties 等語法）。 |
-| 06 | **`excalidraw-diagram`** | 將文字或概念自動轉換為 Excalidraw 圖表（支援 Obsidian `.md`、標準 `.excalidraw` 與動畫模式）。 |
+| 06 | **`excalidraw-diagram`** | 繪製通用自由布局、架構圖、時間軸與對比圖，與本倉庫專精四大思考圖表的 `obsidian-thinking-diagrams` 互補。 |
 | 07 | **`mermaid-visualizer`** | 將複雜流程、系統架構與心智圖轉化為語法正確的專業 Mermaid 圖表，直接嵌入筆記中。 |
 | 08 | **`obsidian-canvas-creator`** | 依文字內容自動生成 Obsidian Canvas 白板（支援心智圖與自由佈局），快速完成空間化整理。 |
 
@@ -424,7 +446,7 @@ YourVault/
 
 ## 既有使用者升級與版本更新指南 (Upgrading)
 
-如果你之前已經安裝過本專案，當倉庫有**既有 Skill 更新**或**新增 Skill**（例如本次新增 `write-in-my-voice`，並升級 `obsidian-daily-review` v1.6、`obsidian-review` v3.2）時，請依以下 4 步驟安全更新，**確保你的筆記、範本與 OAuth 憑證完整保留**：
+如果你之前已經安裝過本專案，當倉庫有**既有 Skill 更新**或**新增 Skill**（例如本次新增 `obsidian-thinking-diagrams`，以及先前新增 `write-in-my-voice` 並升級 `obsidian-daily-review` v1.6、`obsidian-review` v3.2）時，請依以下 4 步驟安全更新，**確保你的筆記、範本與 OAuth 憑證完整保留**：
 
 > [!TIP]
 > **更新不會動到你的筆記資料**：Skills 安裝在 `.agents/skills/`（或全域 `~/.agents/skills/`），與你的 Obsidian 筆記（`00inbox/`、`01專案/`、`02領域/`、`wiki/`、`Daily/`、`Notes/`、`Templates/` 等）完全分離。唯一需要留意的只有放在 `obsidian-review/scripts/` 內的 Google OAuth 憑證。
@@ -444,17 +466,17 @@ YourVault/
 - **方式 A｜請 Agent 協助更新（最簡單）**：
   在你的 Vault 工作區中對 Agent 輸入：
   ```text
-  幫我將 gavintux/zenlife-obsidian 的所有 Obsidian skills 更新到最新版，並補裝新增的 write-in-my-voice（更新前請先保留 obsidian-review/scripts 裡的 credentials.json 與 token.json）。
+  幫我將 gavintux/zenlife-obsidian 的所有 Obsidian skills 更新到最新版，並補裝新增的 obsidian-thinking-diagrams（更新前請先保留 obsidian-review/scripts 裡的 credentials.json 與 token.json）。
   ```
 - **方式 B｜終端機 `npx skills` 指令**：
   ```bash
   # 更新所有已安裝的 Skills 至最新版本
   npx skills update
 
-  # 補裝本倉庫「新加入」的 Skill（例如 write-in-my-voice），或互動式重新勾選全部 Skills
+  # 補裝本倉庫「新加入」的 Skill（例如 obsidian-thinking-diagrams），或互動式重新勾選全部 Skills
   npx skills add gavintux/zenlife-obsidian
   ```
-  > 注意：`npx skills update` 只會更新「原本已安裝」的 Skills；若倉庫新增了全新 Skill（如 `write-in-my-voice`），或你先前是由舊倉庫名稱 `gavintux/skills` 安裝，建議執行一次 `npx skills add gavintux/zenlife-obsidian` 補裝並同步新來源。
+  > 注意：`npx skills update` 只會更新「原本已安裝」的 Skills；若倉庫新增了全新 Skill（如 `obsidian-thinking-diagrams`），或你先前是由舊倉庫名稱 `gavintux/skills` 安裝，建議執行一次 `npx skills add gavintux/zenlife-obsidian` 補裝並同步新來源。
 
 ### 3. 增量補齊新結構與範本（絕不覆蓋舊資料）
 - **補建 `AboutMe` 個人基準檔**：
@@ -484,6 +506,7 @@ YourVault/
 │   ├── obsidian-daily-review/       # 每日收件匣靈感彙整
 │   ├── obsidian-import-card/        # 名片照片辨識與人脈管理
 │   ├── obsidian-review/             # 日／週／月週期閉環復盤
+│   ├── obsidian-thinking-diagrams/  # 四大視覺思考 Excalidraw 繪圖引擎（心智圖／概念圖／流程圖／系統思考圖）
 │   ├── obsidian-wikilink-expander/  # 雙向連結詞條與空白筆記擴充
 │   ├── vault-file-importer/         # 多格式外部檔案轉檔匯入
 │   └── write-in-my-voice/           # 個人風格寫作、差距審計與定稿回寫演化
