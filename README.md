@@ -4,7 +4,27 @@
 >
 > 一套專為 **Obsidian** 知識庫打造的 AI Agent Skills 與開箱範本集合，涵蓋外部文件轉檔匯入、名片拍照建檔、雙向連結詞條擴充、每日收件匣靈感彙整、日／週／月深度復盤，以及「個人風格寫作與定稿回寫演化」，遵循 [Agent Skills](https://agentskills.io/) 開放標準，相容 Antigravity、Claude Code、Gemini CLI、Cursor 等 AI 工具。
 
-**快速導覽**：[新手 5 步驟無痛安裝](#新手-5-步驟無痛安裝與設定-getting-started) · [既有使用者更新指南](#既有使用者升級與版本更新指南-upgrading) · [收錄 6 個 Skills 一覽](#收錄-6-個-skills-一覽-included-skills) · [各 Skill 快速使用指南](#各-skill-快速使用指南-quick-start) · [建議 Vault 結構](#客製化與建議-vault-結構-customization) · [開箱範本包](#初學者開箱範本包-starter-templates--bases) · [推薦外掛與延伸 Skills](#推薦搭配的-obsidian-外掛程式-recommended-obsidian-plugins)
+**快速導覽**：[關於 zenLife](#關於-zenlife-about-zenlife) · [新手 5 步驟無痛安裝](#新手-5-步驟無痛安裝與設定-getting-started) · [既有使用者更新指南](#既有使用者升級與版本更新指南-upgrading) · [收錄 6 個 Skills 一覽](#收錄-6-個-skills-一覽-included-skills) · [各 Skill 快速使用指南](#各-skill-快速使用指南-quick-start) · [建議 Vault 結構](#客製化與建議-vault-結構-customization) · [開箱範本包](#初學者開箱範本包-starter-templates--bases) · [推薦外掛與延伸 Skills](#推薦搭配的-obsidian-外掛程式-recommended-obsidian-plugins)
+
+---
+
+## 關於 zenLife (About zenLife)
+
+> **zenLife：記憶交給系統，當下留給自己。**
+>
+> *zenLife — Entrust memory to the system. Keep the present for yourself.*
+
+我打造了一個叫 **zenLife** 的系統，核心很簡單：**記憶交給系統，當下留給自己。**
+
+生活中任何想法、感受、見聞與人脈，我隨手餵給它；它會在我定好的時間裡，依我規劃的規格自動整理、彙整與復盤，像有機體一樣隨時間慢慢長厚。腦袋空出來了，人就能專注在眼前的思考、判斷與選擇，表裏如一，也更有底氣面對未來的變化。
+
+### 理念核心
+
+- **心法｜空才能載萬物**：不把人腦當硬碟，把記憶卸給系統，還自己一片清明當下。
+- **運作｜依三道而行**：
+  - **天道（時序節律）**：依定時自動化代謝、整理、復盤，不靠意志力硬撐。
+  - **地道（厚載化育）**：系統承接日常一切碎片，沉澱為隨手可取用的養分與底氣。
+  - **人道（表裏如一）**：不虛假、不內耗，專心活在當下，真誠面對每一個人事物與選擇。
 
 ---
 
