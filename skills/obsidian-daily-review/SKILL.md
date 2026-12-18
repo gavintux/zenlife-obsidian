@@ -128,9 +128,9 @@ run_count: 1
 
 ## 搭配 Apple 捷徑（語音聽寫 + Gemini 校對快速收集靈感）
 
-本 Skill 隨附已去敏且重新簽章的 Apple 捷徑檔 [`assets/靈感.shortcut`](./assets/%E9%9D%88%E6%84%9F.shortcut)（已移除原始 API Key 與個人裝置路徑，並內建匯入設定引導），讓你在 iPhone、iPad 或 Mac 上透過語音聽寫、交由 Gemini 2.5 Flash 自動校對錯字與標點後，一鍵存為 Markdown 筆記至收件匣（`00inbox/`）：
+本倉庫另於頂層 [`shortcuts/靈感.shortcut`](https://github.com/gavintux/zenlife-obsidian/blob/main/shortcuts/%E9%9D%88%E6%84%9F.shortcut) 提供已去敏的選用 Apple 捷徑範本（為保持 Skill 套件本身維持純文字可審計，未將二進位 `.shortcut` 打包於本技能目錄內；該捷徑已移除原始 API Key 與個人裝置路徑，並內建匯入設定引導），讓你在 iPhone、iPad 或 Mac 上透過語音聽寫、交由 Gemini 2.5 Flash 自動校對錯字與標點後，一鍵存為 Markdown 筆記至收件匣（`00inbox/`）：
 
-1. 下載 [`assets/靈感.shortcut`](./assets/%E9%9D%88%E6%84%9F.shortcut)，在 iPhone／iPad／Mac 上點擊開啟並加入「捷徑（Shortcuts）」App。
+1. 至倉庫頂層下載 [`shortcuts/靈感.shortcut`](https://github.com/gavintux/zenlife-obsidian/blob/main/shortcuts/%E9%9D%88%E6%84%9F.shortcut)，在 iPhone／iPad／Mac 上點擊開啟並檢視步驟後加入「捷徑（Shortcuts）」App。
 2. 匯入時系統會自動引導設定兩項參數：
    - **Gemini API Key**：將網址末尾的 `YOUR_GEMINI_API_KEY` 替換為你自己的 [Google AI Studio](https://aistudio.google.com/apikey) Gemini API Key（若未填寫或離線，捷徑仍會自動退回儲存原始語音聽寫文字）。
    - **儲存資料夾**：選擇你的 Obsidian Vault 收件匣資料夾（預設 `00inbox/`）。

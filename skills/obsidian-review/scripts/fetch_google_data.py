@@ -11,6 +11,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import sys
 from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
@@ -117,11 +118,37 @@ def fetch_all_tasks(tasks_service, tasklist_id):
     return items
 
 
+def sanitize_untrusted_text(text, max_len=140):
+    """清理外部字串：移除控制字元與換行，避免外部邀請標題注入多行提示或偽造區塊。"""
+    if not text:
+        return ""
+    cleaned = re.sub(r"[\x00-\x1f\x7f]+", " ", str(text))
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if len(cleaned) > max_len:
+        cleaned = cleaned[: max_len - 1] + "…"
+    return cleaned
+
+
+def is_trusted_or_accepted_event(event):
+    """預設僅保留使用者自建，或已明確接受／暫定之行程；排除未確認或已拒絕的外部邀請。"""
+    creator = event.get('creator') or {}
+    organizer = event.get('organizer') or {}
+    if creator.get('self') or organizer.get('self'):
+        return True
+    attendees = event.get('attendees') or []
+    if not attendees:
+        return True
+    for att in attendees:
+        if att.get('self'):
+            return att.get('responseStatus') in ('accepted', 'tentative')
+    return False
+
+
 def format_event_line(event, local_tz):
     start_raw = event.get('start', {}).get('dateTime') or event.get('start', {}).get('date', '')
     end_raw = event.get('end', {}).get('dateTime') or event.get('end', {}).get('date', '')
-    summary = event.get('summary', '(無標題行程)')
-    location = event.get('location', '').strip()
+    summary = sanitize_untrusted_text(event.get('summary') or '(無標題行程)', max_len=120)
+    location = sanitize_untrusted_text(event.get('location') or '', max_len=80)
     loc_suffix = f" @{location}" if location else ""
 
     if 'T' in start_raw:
@@ -136,7 +163,7 @@ def format_event_line(event, local_tz):
     return start_raw, f"- [整天] {summary}{loc_suffix}"
 
 
-def fetch_data(target_date_str=None, force_reauth=False, non_interactive=False):
+def fetch_data(target_date_str=None, force_reauth=False, non_interactive=False, include_unaccepted=False):
     calendar_service, tasks_service = get_google_services(
         force_reauth=force_reauth,
         non_interactive=non_interactive,
@@ -164,6 +191,7 @@ def fetch_data(target_date_str=None, force_reauth=False, non_interactive=False):
     range_end = datetime.datetime.combine(next_date, datetime.time.max.replace(microsecond=0), tzinfo=local_tz)
 
     # === 1. Google Calendar 行程（分當日／明日） ===
+    print("<<<BEGIN_UNTRUSTED_GOOGLE_DATA>>>")
     print("========================================")
     print(f"📅 Google Calendar 行程 ({target_str} 至 {next_str})")
     print("========================================")
@@ -179,7 +207,11 @@ def fetch_data(target_date_str=None, force_reauth=False, non_interactive=False):
 
     today_events = []
     tomorrow_events = []
+    skipped_unaccepted = 0
     for event in events:
+        if not include_unaccepted and not is_trusted_or_accepted_event(event):
+            skipped_unaccepted += 1
+            continue
         ev_date, line = format_event_line(event, local_tz)
         if ev_date == target_str:
             today_events.append(line)
@@ -188,6 +220,9 @@ def fetch_data(target_date_str=None, force_reauth=False, non_interactive=False):
         else:
             # 跨日全天事件可能以更早日期開始，歸入當日提示
             today_events.append(f"{line} (起日 {ev_date})")
+
+    if skipped_unaccepted:
+        print(f"（已略過 {skipped_unaccepted} 筆未接受或已拒絕之外部行事曆邀請）")
 
     print(f"\n【當日行程：{target_str}】")
     if today_events:
@@ -211,13 +246,14 @@ def fetch_data(target_date_str=None, force_reauth=False, non_interactive=False):
 
     if not tasklists:
         print("找不到任何待辦事項清單。")
+        print("<<<END_UNTRUSTED_GOOGLE_DATA>>>")
         return
 
     completed_today_by_list = []
     pending_by_list = []
 
     for tasklist in tasklists:
-        list_title = tasklist.get('title', '(未命名清單)')
+        list_title = sanitize_untrusted_text(tasklist.get('title') or '(未命名清單)', max_len=60)
         tasks = fetch_all_tasks(tasks_service, tasklist['id'])
         done_lines = []
         todo_lines = []
@@ -225,11 +261,11 @@ def fetch_data(target_date_str=None, force_reauth=False, non_interactive=False):
         for task in tasks:
             if task.get('deleted'):
                 continue
-            title = task.get('title', '').strip()
+            title = sanitize_untrusted_text(task.get('title') or '', max_len=120)
             if not title:
                 continue
             status = task.get('status', 'needsAction')
-            notes = (task.get('notes') or '').strip()
+            notes = sanitize_untrusted_text(task.get('notes') or '', max_len=80)
 
             if status == 'completed':
                 comp_dt = parse_rfc3339(task.get('completed'), local_tz)
@@ -239,8 +275,7 @@ def fetch_data(target_date_str=None, force_reauth=False, non_interactive=False):
                 due_info = f" (到期日: {task['due'].split('T')[0]})" if task.get('due') else ""
                 line = f"- [ ] {title}{due_info}"
                 if notes:
-                    first_line_note = notes.splitlines()[0][:80]
-                    line += f"\n  └ 備註: {first_line_note}"
+                    line += f"\n  └ 備註: {notes}"
                 todo_lines.append(line)
 
         if done_lines:
@@ -263,6 +298,7 @@ def fetch_data(target_date_str=None, force_reauth=False, non_interactive=False):
             print("\n".join(lines))
     else:
         print("- （目前沒有未完成的待辦事項！）")
+    print("<<<END_UNTRUSTED_GOOGLE_DATA>>>")
 
 
 if __name__ == '__main__':
@@ -276,5 +312,11 @@ if __name__ == '__main__':
     parser.add_argument('--date', default=None, help='目標日期 YYYY-MM-DD（預設今日）')
     parser.add_argument('--reauth', action='store_true', help='強制重新進行 Google OAuth 瀏覽器授權')
     parser.add_argument('--non-interactive', action='store_true', help='非互動模式：憑證過期時直接退出而不開啟瀏覽器')
+    parser.add_argument('--include-unaccepted', action='store_true', help='包含尚未回覆或已拒絕之外部行事曆邀請（預設略過以降低間接提示注入風險）')
     args = parser.parse_args()
-    fetch_data(target_date_str=args.date, force_reauth=args.reauth, non_interactive=args.non_interactive)
+    fetch_data(
+        target_date_str=args.date,
+        force_reauth=args.reauth,
+        non_interactive=args.non_interactive,
+        include_unaccepted=args.include_unaccepted,
+    )

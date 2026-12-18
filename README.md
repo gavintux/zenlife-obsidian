@@ -193,7 +193,7 @@ npx skills add gavintux/zenlife-obsidian --skill write-in-my-voice -g
 | **[`vault-file-importer`](./skills/vault-file-importer/SKILL.md)** | 外部文件／資料夾轉檔匯入 Obsidian | 支援 PDF、DOC/DOCX、ODT、RTF、XLS/XLSX/ODS/CSV、PPT/PPTX/ODP、HTML；**動態偵測目標 Vault 屬性與範本**，忠實轉檔不改寫原文 | 匯入會議紀錄、研習講義、公文、簡報與批次資料夾 |
 | **[`obsidian-import-card`](./skills/obsidian-import-card/SKILL.md)** | 名片照片辨識與人脈管理 | 多模態辨識單張／雙面／批次名片照（支援 iPhone HEIC）；自動偵測重複聯絡人並轉為「再次見面」紀錄；附 Obsidian Bases (`Cards.base`) | 手機拍名片同步收件匣、電腦批次建檔、人脈互動追蹤 |
 | **[`obsidian-wikilink-expander`](./skills/obsidian-wikilink-expander/SKILL.md)** | 雙向連結詞條與空白筆記自動擴充 | 掃描筆記中未建立的 `[[Wikilinks]]` 或空白檔，全庫防重檢查後依類別（書名、作者、人物、景點、地點、狀態、概念等）套用範本建檔 | 快速補齊原子筆記與未建檔的雙向連結概念卡 |
-| **[`obsidian-daily-review`](./skills/obsidian-daily-review/SKILL.md)** | 每日收件匣靈感與語音隨記彙整（v1.6） | 掃描 `00inbox/` 當日或指定日期筆記，自動對齊風格憲法產出白話短段彙整、標註 SOP 候選與 1–3 項行動，支援同日增量追加、安全封存並附去敏 Apple 捷徑 | 每日清空 Inbox、整理語音轉文字碎片靈感 |
+| **[`obsidian-daily-review`](./skills/obsidian-daily-review/SKILL.md)** | 每日收件匣靈感與語音隨記彙整（v1.6） | 掃描 `00inbox/` 當日或指定日期筆記，自動對齊風格憲法產出白話短段彙整、標註 SOP 候選與 1–3 項行動，支援同日增量追加與安全封存（另附選用 Apple 捷徑） | 每日清空 Inbox、整理語音轉文字碎片靈感 |
 | **[`obsidian-review`](./skills/obsidian-review/SKILL.md)** | 日／週／月週期閉環復盤（v3.2） | 整合 Vault 變更筆記、風格憲法與選用 Google Calendar / Tasks，以去顧問腔白話語氣、收穫心態、一事深盤、3 日滯留待辦斷捨離生成精煉復盤 | 每日晚間復盤、每週／每月回顧與行動校準 |
 | **[`write-in-my-voice`](./skills/write-in-my-voice/SKILL.md)** | 個人風格寫作、差距審計與演化（v1.1） | 內建一鍵初始化 `AboutMe` 4 份個人基準檔，經「初稿 → 6 項自我差距審計 → 改寫二稿」產出去 AI 味文章；支援社群短文（自動風險去識別化）、實名日誌寫入、長文與定稿回寫演化 | 寫社群貼文、潤飾文章、記錄實名日誌、持續養成專屬文風 |
 
@@ -243,7 +243,7 @@ npx skills add gavintux/zenlife-obsidian --skill write-in-my-voice -g
 - **觸發指令範例**：
   - `彙整今日` / `整理今日靈感` / `daily review`
   - `彙整 2026-12-01` / `整理昨天`
-- **隨附 Apple 捷徑（iOS / iPadOS / macOS）**：[`skills/obsidian-daily-review/assets/靈感.shortcut`](./skills/obsidian-daily-review/assets/%E9%9D%88%E6%84%9F.shortcut) — 支援語音聽寫並呼叫 Gemini 2.5 Flash 自動校對錯字與標點後存入 `00inbox/`（已去敏並內建匯入設定引導，匯入時填入你自己的 Gemini API Key 與選擇 Vault 的 `00inbox/` 資料夾即可使用；若無 Key 亦會自動保存原始聽寫文字）。
+- **選用 Apple 捷徑（iOS / iPadOS / macOS）**：[`shortcuts/靈感.shortcut`](./shortcuts/%E9%9D%88%E6%84%9F.shortcut) — 獨立存放於倉庫頂層 `shortcuts/`（維持 Skill 套件純文字可審計），支援語音聽寫並呼叫 Gemini 2.5 Flash 自動校對錯字與標點後存入 `00inbox/`（已去敏並內建匯入設定引導，匯入時填入你自己的 Gemini API Key 與選擇 Vault 的 `00inbox/` 資料夾即可使用；若無 Key 亦會自動保存原始聽寫文字）。
 - **獨立 CLI 腳本**：
   ```bash
   python3 skills/obsidian-daily-review/scripts/process_inbox.py --vault "/path/to/your/vault" --date 2026-12-01 --dry-run
@@ -481,12 +481,13 @@ YourVault/
 
 ```text
 ├── skills/
-│   ├── obsidian-daily-review/       # 每日收件匣靈感彙整（含去敏 Apple 捷徑）
+│   ├── obsidian-daily-review/       # 每日收件匣靈感彙整
 │   ├── obsidian-import-card/        # 名片照片辨識與人脈管理
 │   ├── obsidian-review/             # 日／週／月週期閉環復盤
 │   ├── obsidian-wikilink-expander/  # 雙向連結詞條與空白筆記擴充
 │   ├── vault-file-importer/         # 多格式外部檔案轉檔匯入
 │   └── write-in-my-voice/           # 個人風格寫作、差距審計與定稿回寫演化
+├── shortcuts/                       # 選用 Apple 捷徑（語音聽寫收集靈感至 00inbox/）
 └── templates/                       # 初學者開箱範本包（可直接複製至 Vault 的 Templates/）
     ├── Input/                       # 多元學習輸入範本（YouTube、課程、AI、書籍、論文）
     └── Bases/                       # 11 份開箱即用的 Obsidian Bases 資料庫視圖
