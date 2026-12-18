@@ -1,4 +1,4 @@
-# Obsidian Agent Skills (`gavintux/skills`)
+# zenLife for Obsidian (`gavintux/zenlife-obsidian`)
 
 > A curated collection of **6 Agent Skills** and **starter templates/Bases** for **Obsidian** workflows — multi-format file importing, business card CRM, wikilink expansion, daily inbox synthesis, low-entropy periodic reviews, and authentic personal-voice writing with self-gap auditing.
 >
@@ -139,25 +139,25 @@
    > 亦可於終端機直接安裝：`npx skills add vercel-labs/skills@find-skills`
 2. 接著在對話框中輸入：
    ```text
-   幫我從 gavintux/skills 安裝全部 6 個 Obsidian skills 到目前資料夾
+   幫我從 gavintux/zenlife-obsidian 安裝全部 6 個 Obsidian skills 到目前資料夾
    ```
 
 #### 方式 B：透過終端機 [Skills CLI (`npx skills`)](https://skills.sh/) 一鍵安裝
 在你的 Vault 資料夾內開啟終端機執行：
 ```bash
 # 1. 列出本倉庫所有可用 Skills
-npx skills add gavintux/skills --list
+npx skills add gavintux/zenlife-obsidian --list
 
 # 2. 互動式安裝本倉庫 Skills（可一次全選安裝到目前專案）
-npx skills add gavintux/skills
+npx skills add gavintux/zenlife-obsidian
 
 # 3. 或全域安裝單一 Skill（範例）
-npx skills add gavintux/skills --skill vault-file-importer -g
-npx skills add gavintux/skills --skill obsidian-import-card -g
-npx skills add gavintux/skills --skill obsidian-wikilink-expander -g
-npx skills add gavintux/skills --skill obsidian-daily-review -g
-npx skills add gavintux/skills --skill obsidian-review -g
-npx skills add gavintux/skills --skill write-in-my-voice -g
+npx skills add gavintux/zenlife-obsidian --skill vault-file-importer -g
+npx skills add gavintux/zenlife-obsidian --skill obsidian-import-card -g
+npx skills add gavintux/zenlife-obsidian --skill obsidian-wikilink-expander -g
+npx skills add gavintux/zenlife-obsidian --skill obsidian-daily-review -g
+npx skills add gavintux/zenlife-obsidian --skill obsidian-review -g
+npx skills add gavintux/zenlife-obsidian --skill write-in-my-voice -g
 ```
 
 > 亦可透過 `npx skills find` 搜尋：`npx skills find obsidian --owner gavintux`
@@ -444,7 +444,7 @@ YourVault/
 - **方式 A｜請 Agent 協助更新（最簡單）**：
   在你的 Vault 工作區中對 Agent 輸入：
   ```text
-  幫我將 gavintux/skills 的所有 Obsidian skills 更新到最新版，並補裝新增的 write-in-my-voice（更新前請先保留 obsidian-review/scripts 裡的 credentials.json 與 token.json）。
+  幫我將 gavintux/zenlife-obsidian 的所有 Obsidian skills 更新到最新版，並補裝新增的 write-in-my-voice（更新前請先保留 obsidian-review/scripts 裡的 credentials.json 與 token.json）。
   ```
 - **方式 B｜終端機 `npx skills` 指令**：
   ```bash
@@ -452,9 +452,9 @@ YourVault/
   npx skills update
 
   # 補裝本倉庫「新加入」的 Skill（例如 write-in-my-voice），或互動式重新勾選全部 Skills
-  npx skills add gavintux/skills
+  npx skills add gavintux/zenlife-obsidian
   ```
-  > 注意：`npx skills update` 只會更新「原本已安裝」的 Skills；若倉庫新增了全新 Skill（如 `write-in-my-voice`），需再執行一次 `npx skills add gavintux/skills` 補裝。
+  > 注意：`npx skills update` 只會更新「原本已安裝」的 Skills；若倉庫新增了全新 Skill（如 `write-in-my-voice`），或你先前是由舊倉庫名稱 `gavintux/skills` 安裝，建議執行一次 `npx skills add gavintux/zenlife-obsidian` 補裝並同步新來源。
 
 ### 3. 增量補齊新結構與範本（絕不覆蓋舊資料）
 - **補建 `AboutMe` 個人基準檔**：
@@ -462,7 +462,7 @@ YourVault/
 - **增量補齊新範本／Bases（選用）**：
   若想加入新版 [`templates/`](./templates/) 內新增的範本或 `.base` 檔，又不想覆蓋你已修改過的舊範本，於終端機使用 `-n`（no-clobber，略過同名既有檔）：
   ```bash
-  cp -rn /path/to/gavintux-skills/templates/. "/path/to/YourVault/Templates/"
+  cp -rn /path/to/zenlife-obsidian/templates/. "/path/to/YourVault/Templates/"
   ```
 - **自訂 `SKILL.md` 提醒**：如果你先前手動修改過 `.agents/skills/*/SKILL.md` 裡的客製路徑，建議改將客製化規則寫進 Vault 的 `agent.md`、`02領域/AboutMe/` 或環境變數（如 `OBSIDIAN_VAULT`、`OBSIDIAN_REVIEW_CONTEXT_FILES`），這樣未來每次升級 Skill 都不需重複改檔。
 
