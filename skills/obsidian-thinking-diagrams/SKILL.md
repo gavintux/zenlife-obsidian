@@ -1,7 +1,7 @@
 ---
 name: obsidian-thinking-diagrams
-description: Generate publication-grade Excalidraw visual thinking diagrams in Obsidian (.excalidraw.md with LZ-String compression), Standard (.excalidraw), or Animated (.animate.excalidraw) formats using four zero-dependency Python 3 layout engines with strict geometric verification — Mind Maps (underline nodes, 9-point Smoothstep monotonic curves, Six Thinking Hats colors, summary brackets), Concept Maps (Joseph D. Novak focus question, top-down true graph, mandatory proposition linking words, dashed cross-links), Flowcharts (ISO 5807 9 standard shapes, cross-functional swimlanes, outer-corridor loop-backs), and Systems Maps / Causal Loop Diagrams (neutral variables, unidirectional +/- polarity arrows, R/B parity verification, delay marks, stock/goal/intervention nodes, system narrative). 專為 Obsidian 與 Excalidraw 打造的四大視覺思考繪圖技能，內建四顆零依賴 Python 3 排版與自動碰撞驗證引擎：心智圖（底線節點、零過衝曲線、六頂思考帽順時鐘配色、摘要括號）、概念圖（諾瓦克焦點問題、由上而下真圖、箭頭必填連接詞構成命題、虛線交叉連結）、流程圖（ISO 5807 九大標準符號、跨部門泳道、外側回溯通道）與系統思考圖／因果迴路圖（中性變數、單向正負極性箭頭、R/B 負號奇偶自動驗算、// 延遲、存量／目標／對策節點與底部敘事）。當使用者提到「繪製心智圖」「畫心智圖」「心智圖」「思維導圖」「Mind Map」「繪製概念圖」「畫概念圖」「概念圖」「Concept Map」「繪製流程圖」「畫流程圖」「流程圖」「泳道圖」「Flowchart」「繪製系統思考圖」「系統思考圖」「系統圖」「因果迴路圖」「CLD」「Systems Map」時啟用。
-version: 1.0.0
+description: Generate publication-grade Excalidraw visual thinking diagrams in Obsidian (.excalidraw.md with LZ-String compression), Standard (.excalidraw), or Animated (.animate.excalidraw) formats using four zero-dependency Python 3 layout engines with strict geometric verification — Mind Maps (underline nodes, 9-point Smoothstep monotonic curves, Six Thinking Hats colors, summary brackets, standalone floating topics, topic-note ≡ badges with Obsidian Element Links, smart direct/outer cross-links), Concept Maps (Joseph D. Novak focus question, top-down true graph, mandatory proposition linking words, dashed cross-links), Flowcharts (ISO 5807 9 standard shapes, cross-functional swimlanes, outer-corridor loop-backs), and Systems Maps / Causal Loop Diagrams (neutral variables, unidirectional +/- polarity arrows, R/B parity verification, delay marks, stock/goal/intervention nodes, system narrative). 專為 Obsidian 與 Excalidraw 打造的四大視覺思考繪圖技能，內建四顆零依賴 Python 3 排版與自動碰撞驗證引擎：心智圖（底線節點、零過衝曲線、六頂思考帽順時鐘配色、摘要括號、獨立浮動主題、節點附註 ≡ 雙向連結與智慧關連線）、概念圖（諾瓦克焦點問題、由上而下真圖、箭頭必填連接詞構成命題、虛線交叉連結）、流程圖（ISO 5807 九大標準符號、跨部門泳道、外側回溯通道）與系統思考圖／因果迴路圖（中性變數、單向正負極性箭頭、R/B 負號奇偶自動驗算、// 延遲、存量／目標／對策節點與底部敘事）。當使用者提到「繪製心智圖」「畫心智圖」「心智圖」「思維導圖」「Mind Map」「繪製概念圖」「畫概念圖」「概念圖」「Concept Map」「繪製流程圖」「畫流程圖」「流程圖」「泳道圖」「Flowchart」「繪製系統思考圖」「系統思考圖」「系統圖」「因果迴路圖」「CLD」「Systems Map」時啟用。
+version: 1.1.0
 ---
 
 # Obsidian Thinking Diagrams（四大視覺思考 Excalidraw 繪圖引擎）
@@ -62,7 +62,7 @@ version: 1.0.0
 
 ### 1. 心智圖引擎（`scripts/mindmap_engine.py`）
 
-完整落實 [`references/mindmap-rules.md`](./references/mindmap-rules.md) 十大規準：≤9 字關鍵字（名詞為主、專名不拆詞）、MECE 分類、1 點鐘順時鐘展開、六頂思考帽主支同色、底線式分支節點、9 點 Smoothstep 零過衝曲線、分級字號（`24 / 20 / 16 / 14px`）、重點向量圖示、外圍虛線關連線與摘要弧形括號膠囊框。
+完整落實 [`references/mindmap-rules.md`](./references/mindmap-rules.md) 十大規準與進階實務功能：≤9 字關鍵字（名詞為主、專名不拆詞）、MECE 分類、1 點鐘順時鐘展開、六頂思考帽主支同色、底線式分支節點、9 點 Smoothstep 零過衝曲線、分級字號（`24 / 20 / 16 / 14px`）、重點向量圖示、智慧虛線關連線、摘要弧形括號膠囊框、**獨立浮動主題（`floating_topics`）** 與 **節點附註雙向連結（`≡` 圖示＋Obsidian `## Element Links`）**。
 
 - **方式 A｜Markdown 大綱一鍵轉換**：
   ```bash
@@ -73,9 +73,12 @@ version: 1.0.0
   ```
   - 支援 `#` / `##` / `###` 標題與 `-` / `*` 縮排清單混排。
   - 節點行尾可加 `[dot]`、`[diamond]`、`[concentric]`、`[entangle]`、`[split]`、`[star]` 或 `==重點==` / `★` 附加重點向量圖示。
-  - 摘要語法：`- [摘要] 歸納文字`（歸納前面兄弟節點）、`- [摘要:2] ...`（最後 2 項）、`- [摘要:1-3] ...`（區間）、單葉節點尾寫 `=> [摘要] ...`，摘要下方可再縮排延伸子支幹。
+  - **摘要語法**：`- [摘要] 歸納文字`（歸納前面兄弟節點）、`- [摘要:2] ...`（最後 2 項）、`- [摘要:1-3] ...`（區間）、單葉節點尾寫 `=> [摘要] ...`，摘要下方可再縮排延伸子支幹。
+  - **獨立浮動主題語法**：於某 `## 主題名稱` 下方加上引用行 `> （浮動主題）`，引擎自動抽離為獨立星芒框浮動迷你心智圖，不與中心主題相連。
+  - **跨階層關連線語法**：引用行 `> 關連線：節點A ↔ 節點B（選填標籤）` 自動轉為虛線關連線。
+  - **節點附註單一來源雙向連結（推薦做法）**：不需另拆大量零碎小檔，直接於原筆記末尾集中建立 `## 節點附註`（以 `### 分支｜節點` 放附註內容，引擎會自動忽略此附錄章節不畫成主幹），並於大綱節點旁寫 `[[#分支｜節點|📝]]`；引擎自動在畫布繪製 `≡` 附註圖示並寫入 Obsidian 原生 `## Element Links`（畫布上 `Cmd+懸停` 即可預覽附註、`Cmd+點擊` 跳轉，且原筆記反向連結面板自動收錄）。
 
-- **方式 B｜結構化 JSON 規格（推薦用於精準控管六頂思考帽配色、摘要與跨階層關連線）**：
+- **方式 B｜結構化 JSON 規格（推薦用於精準控管六頂思考帽配色、左右平衡配置、摘要、浮動主題、附註連結與智慧關連線）**：
   ```bash
   python3 <skill_dir>/scripts/mindmap_engine.py - \
     -o Excalidraw/主題.mindmap.excalidraw.md \
@@ -87,14 +90,16 @@ version: 1.0.0
       {
         "label": "捕捉收集",
         "hat": "white",
+        "side": "right",
         "children": [
-          { "label": "語音隨記", "icon": "star" },
+          { "label": "語音隨記", "icon": "star", "link": "[[來源筆記#捕捉｜語音隨記]]" },
           { "label": "網頁剪藏" }
         ]
       },
       {
         "label": "知識沉澱",
         "hat": "blue",
+        "side": "right",
         "children": [
           {
             "label": "原子筆記",
@@ -109,18 +114,41 @@ version: 1.0.0
       {
         "label": "輸出創作",
         "hat": "green",
+        "side": "left",
         "children": [
           { "label": "視覺圖表" },
           { "label": "個人短文" }
         ]
       }
     ],
+    "floating_topics": [
+      {
+        "label": "CODE 模型",
+        "side": "left",
+        "shape": "starburst",
+        "y_ratio": 0.36,
+        "link": "[[來源筆記#CODE 模型]]",
+        "branches": [
+          { "label": "Capture\n捕捉", "hat": "blue", "side": "right" },
+          { "label": "Organize\n組織", "hat": "red", "side": "right" },
+          { "label": "Distill\n萃取", "hat": "yellow", "side": "left" },
+          { "label": "Express\n表達", "hat": "green", "side": "left" }
+        ]
+      }
+    ],
     "cross_links": [
-      { "from": "雙向連結", "to": "視覺圖表", "label": "結構外化" }
+      { "from": "雙向連結", "to": "視覺圖表", "label": "結構外化" },
+      { "from": "語音隨記", "to": "原子筆記", "route": "direct" }
     ]
   }
   EOF
   ```
+  - **中心主題底線下重點摘要（預設必備）**：中心框底線下方須填寫精煉重點摘要（JSON `center.subtitle` 或 Markdown 引用行 `> 中心摘要：...`，建議 8～16 字或 3～4 組核心詞，如 `捨放・自主・放鬆・信賴`；若 Markdown 未手動指定則由引擎自動萃取主幹關鍵詞），讓讀者一眼即可判斷本圖是否為所需資料。
+  - **新增進階欄位說明**：
+    - `branches[].side`：可選 `"right" | "left"`，用於不對稱心智圖（例如右側 1 條大主幹、左側 2–3 條主幹）維持左右視覺平衡與原圖結構。
+    - `node.link`：設定 Obsidian Wikilink（如 `"[[筆記#標題]]"`），畫布上自動繪製 `≡` 附註圖示並同步輸出 `## Element Links`。
+    - `floating_topics[]`：獨立浮動迷你心智圖，支援 `shape`（`"starburst"`／`"rectangle"`）、`side`（`"left"`／`"right"`）、`y_ratio` 與多行雙語分支（自動留足行高與防碰撞間距）。
+    - `cross_links[].route`：可選 `"direct" | "outer"`；同側內層節點具子分支時自動或手動改走 `"direct"` 局部留白弧線，避免外繞弧線穿越子節點文字。
 - **常用參數**：`--mode obsidian|standard|animated`、`--base-font 20`（預設 `20`，自動換算 `24/20/16/14px`）、`--uncompressed`、`--strict`。
 
 ---
@@ -295,6 +323,7 @@ version: 1.0.0
    - **Standard 模式**：拖入 [excalidraw.com](https://excalidraw.com) 開啟。
    - **Animated 模式**：拖入 [excalidraw-animate](https://dai-shi.github.io/excalidraw-animate/) 播放並匯出 SVG / WebM。
 3. **驗證摘要**：說明 `--strict` 自檢結果（如零重疊、零過衝、`R/B` 迴路極性已通過驗算等），並詢問是否需要調整節點、配色或視角。
+4. **防覆寫合併提醒（Obsidian Excalidraw 實務）**：若使用者要求原地重繪**正在 Obsidian Excalidraw 分頁中開啟的既有 `.excalidraw.md` 檔**，外部覆寫同檔名可能觸發 Excalidraw 依元件 ID 自動合併新舊畫布（造成雙重重疊殘影）；建議請使用者先關閉該分頁再覆寫，或改輸出至新檔名並同步更新來源筆記的反向連結。
 
 ---
 

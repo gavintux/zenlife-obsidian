@@ -1,10 +1,10 @@
 # zenLife for Obsidian (`gavintux/zenlife-obsidian`)
 
-> A curated collection of **7 Agent Skills** and **starter templates/Bases** for **Obsidian** workflows — multi-format file importing, business card CRM, wikilink expansion, daily inbox synthesis, low-entropy periodic reviews, authentic personal-voice writing with self-gap auditing, and publication-grade Excalidraw visual thinking diagrams (Mind Map, Concept Map, Flowchart, Systems Map / CLD).
+> A curated collection of **8 Agent Skills** and **starter templates/Bases** for **Obsidian** workflows — multi-format file importing, business card CRM, wikilink expansion, daily inbox synthesis, low-entropy periodic reviews, authentic personal-voice writing with self-gap auditing, publication-grade Excalidraw visual thinking diagrams (Mind Map, Concept Map, Flowchart, Systems Map / CLD), and unified scheduled automation management (`automations.md` for local Antigravity or remote Linux crontab).
 >
-> 一套專為 **Obsidian** 知識庫打造的 AI Agent Skills 與開箱範本集合，涵蓋外部文件轉檔匯入、名片拍照建檔、雙向連結詞條擴充、每日收件匣靈感彙整、日／週／月深度復盤、個人風格寫作與定稿回寫演化，以及「四大視覺思考 Excalidraw 繪圖引擎（心智圖、概念圖、流程圖、系統思考圖）」，遵循 [Agent Skills](https://agentskills.io/) 開放標準，相容 Antigravity、Claude Code、Gemini CLI、Cursor 等 AI 工具。
+> 一套專為 **Obsidian** 知識庫打造的 AI Agent Skills 與開箱範本集合，涵蓋外部文件轉檔匯入、名片拍照建檔、雙向連結詞條擴充、每日收件匣靈感彙整、日／週／月深度復盤、個人風格寫作與定稿回寫演化、「四大視覺思考 Excalidraw 繪圖引擎（心智圖、概念圖、流程圖、系統思考圖）」，以及以 `automations.md` 統一管理本機 Antigravity 與遠端 Linux 排程的自動服務總控，遵循 [Agent Skills](https://agentskills.io/) 開放標準，相容 Antigravity、Claude Code、Gemini CLI、Cursor 等 AI 工具。
 
-**快速導覽**：[關於 zenLife](#關於-zenlife-about-zenlife) · [新手 5 步驟無痛安裝](#新手-5-步驟無痛安裝與設定-getting-started) · [既有使用者更新指南](#既有使用者升級與版本更新指南-upgrading) · [收錄 7 個 Skills 一覽](#收錄-7-個-skills-一覽-included-skills) · [各 Skill 快速使用指南](#各-skill-快速使用指南-quick-start) · [建議 Vault 結構](#客製化與建議-vault-結構-customization) · [開箱範本包](#初學者開箱範本包-starter-templates--bases) · [推薦外掛與延伸 Skills](#推薦搭配的-obsidian-外掛程式-recommended-obsidian-plugins)
+**快速導覽**：[關於 zenLife](#關於-zenlife-about-zenlife) · [新手 5 步驟無痛安裝](#新手-5-步驟無痛安裝與設定-getting-started) · [既有使用者更新指南](#既有使用者升級與版本更新指南-upgrading) · [收錄 8 個 Skills 一覽](#收錄-8-個-skills-一覽-included-skills) · [各 Skill 快速使用指南](#各-skill-快速使用指南-quick-start) · [建議 Vault 結構](#客製化與建議-vault-結構-customization) · [開箱範本包](#初學者開箱範本包-starter-templates--bases) · [推薦外掛與延伸 Skills](#推薦搭配的-obsidian-外掛程式-recommended-obsidian-plugins)
 
 ---
 
@@ -128,7 +128,7 @@
 
 ---
 
-### 步驟 4：安裝本倉庫的 7 個 Skills
+### 步驟 4：安裝本倉庫的 8 個 Skills
 
 你可以選擇**方式 A（對 AI 說話安裝，最適合新手）**或**方式 B（終端機一鍵指令）**：
 
@@ -140,7 +140,7 @@
    > 亦可於終端機直接安裝：`npx skills add vercel-labs/skills@find-skills`
 2. 接著在對話框中輸入：
    ```text
-   幫我從 gavintux/zenlife-obsidian 安裝全部 7 個 Obsidian skills 到目前資料夾
+   幫我從 gavintux/zenlife-obsidian 安裝全部 8 個 Obsidian skills 到目前資料夾
    ```
 
 #### 方式 B：透過終端機 [Skills CLI (`npx skills`)](https://skills.sh/) 一鍵安裝
@@ -160,6 +160,7 @@ npx skills add gavintux/zenlife-obsidian --skill obsidian-daily-review -g
 npx skills add gavintux/zenlife-obsidian --skill obsidian-review -g
 npx skills add gavintux/zenlife-obsidian --skill write-in-my-voice -g
 npx skills add gavintux/zenlife-obsidian --skill obsidian-thinking-diagrams -g
+npx skills add gavintux/zenlife-obsidian --skill obsidian-automations -g
 ```
 
 > 亦可透過 `npx skills find` 搜尋：`npx skills find obsidian --owner gavintux`
@@ -186,10 +187,11 @@ npx skills add gavintux/zenlife-obsidian --skill obsidian-thinking-diagrams -g
    - 丟幾句今天發生的事給 Agent，說：`幫我用我的風格寫一篇社群短文`
    - 晚間對 Agent 說：`復盤今日`
    - 挑一篇筆記對 Agent 說：`幫我把 @某篇筆記.md 畫成心智圖`（或概念圖、流程圖、系統思考圖）
+   - 想把日常彙整與復盤交給排程自動跑，對 Agent 說：`初始化自動服務`（建立 `automations.md` 並選擇本機 Antigravity 或遠端 Linux 伺服器）
 
 ---
 
-## 收錄 7 個 Skills 一覽 (Included Skills)
+## 收錄 8 個 Skills 一覽 (Included Skills)
 
 | Skill | 功能簡介 | 主要特色 | 適用情境 |
 | :--- | :--- | :--- | :--- |
@@ -200,6 +202,7 @@ npx skills add gavintux/zenlife-obsidian --skill obsidian-thinking-diagrams -g
 | **[`obsidian-review`](./skills/obsidian-review/SKILL.md)** | 日／週／月週期閉環復盤（v3.2） | 整合 Vault 變更筆記、風格憲法與選用 Google Calendar / Tasks，以去顧問腔白話語氣、收穫心態、一事深盤、3 日滯留待辦斷捨離生成精煉復盤 | 每日晚間復盤、每週／每月回顧與行動校準 |
 | **[`write-in-my-voice`](./skills/write-in-my-voice/SKILL.md)** | 個人風格寫作、差距審計與演化（v1.1） | 內建一鍵初始化 `AboutMe` 4 份個人基準檔，經「初稿 → 6 項自我差距審計 → 改寫二稿」產出去 AI 味文章；支援社群短文（自動風險去識別化）、實名日誌寫入、長文與定稿回寫演化 | 寫社群貼文、潤飾文章、記錄實名日誌、持續養成專屬文風 |
 | **[`obsidian-thinking-diagrams`](./skills/obsidian-thinking-diagrams/SKILL.md)** | 四大視覺思考 Excalidraw 繪圖引擎（v1.0） | 內建 4 顆零依賴 Python 3 排版引擎與 4 份繪圖規準，一鍵產出**心智圖、概念圖、流程圖／泳道圖、系統思考圖（CLD）**；內建 LZ-String 壓縮、8 碼文字 ID 與 `--strict` 零碰撞／極性奇偶自動驗證 | 讀書與知識架構視覺化、跨部門 SOP 泳道圖、複雜問題因果迴路與槓桿點剖析 |
+| **[`obsidian-automations`](./skills/obsidian-automations/SKILL.md)** | 排程自動服務總控（v1.0） | 以 Vault 根目錄 `automations.md`（服務名稱、啟用時間、執行動作）為單一設定來源，一鍵**啟用／修改／停用／重啟／查看**自動服務，自由選擇**本機端 Antigravity** 或**遠端 Linux 伺服器（crontab）**並內建防重複執行與備份納管 | 定時自動導入 Wiki、匯入名片、每日靈感彙整與日／週／月復盤 |
 
 > **三技能連動亮點**：只要在 Vault 維護一份 `02領域/AboutMe/Judgment/我的寫作風格憲法.md`，**`write-in-my-voice`**、**`obsidian-daily-review`** 與 **`obsidian-review`** 都會自動讀取同一份活文件作為語氣基準，實現「全庫去 AI 味、越用越像你」。
 
@@ -304,6 +307,22 @@ npx skills add gavintux/zenlife-obsidian --skill obsidian-thinking-diagrams -g
 - **可攜式內建規準與自訂覆寫**：四份繪圖規準（[`mindmap-rules.md`](./skills/obsidian-thinking-diagrams/references/mindmap-rules.md)、[`conceptmap-rules.md`](./skills/obsidian-thinking-diagrams/references/conceptmap-rules.md)、[`flowchart-rules.md`](./skills/obsidian-thinking-diagrams/references/flowchart-rules.md)、[`systems-map-rules.md`](./skills/obsidian-thinking-diagrams/references/systems-map-rules.md)）已內建於 `references/` 開箱即用；若 Vault 內 `.agents/rules/` 有自訂規準檔則優先讀取覆寫。
 - **搭配建議**：請於 Obsidian 安裝社群外掛 **Excalidraw** 以直接檢視與編輯產出的 `.excalidraw.md` 畫布。
 
+### 8. `obsidian-automations` — 排程自動服務總控（v1.0）
+
+以 Vault 根目錄的 `automations.md` 作為單一設定來源（每筆服務只需維護 **服務名稱、啟用時間、執行動作**），讓你在對話中一句話即可統一管理所有定時任務，並自由選擇套用至 **本機端 Antigravity Automations** 或 **遠端 Linux 伺服器（crontab）**：
+
+- **首次自動建置**：對 Agent 說 `初始化自動服務`，即會從內建範本 [`skills/obsidian-automations/assets/automations-template.md`](./skills/obsidian-automations/assets/automations-template.md) 建立 `automations.md`（絕不覆蓋既有檔案），並引導填入時區與執行環境。
+- **觸發指令範例**：
+  - `啟用自動服務` / `start 自動服務`（未指定環境時會主動詢問要套用至本機 Antigravity 或遠端 Linux）
+  - `查看遠端自動服務狀態`（逐筆比對遠端 `crontab`、腳本檔案與 `automations.md` 差異）
+  - `修改 每日復盤 自動服務，時間改為每日 21:30`
+  - `停用 深夜語音補跑 自動服務` / `stop 自動服務`
+  - `重啟自動服務` / `restart 自動服務`
+- **雙環境安全機制**：
+  - **本機 Antigravity**（[`references/local-antigravity.md`](./skills/obsidian-automations/references/local-antigravity.md)）：維護 `~/.gemini/config/sidecars/<id>/sidecar.json`、保留既有 `agent_permissions`，不修改 `user_config.json`，並引導至 Automations Dashboard 開關或 **Run Now** 驗證。
+  - **遠端 Linux**（[`references/remote-linux.md`](./skills/obsidian-automations/references/remote-linux.md)）：修改 `crontab` 前強制備份至 `~/crontab.bak.*`、以受控標記區塊納管排程避免誤刪其他工作、預設保護既有遠端 Prompt 與客製腳本不覆蓋，並使用非互動 SSH 防止金鑰密碼卡住。
+  - **跨端防重複提醒**：在其中一端啟用服務時主動提醒是否停用另一端同名排程，避免 Vault 同步衝突。
+
 ---
 
 ## 客製化與建議 Vault 結構 (Customization)
@@ -313,6 +332,7 @@ npx skills add gavintux/zenlife-obsidian --skill obsidian-thinking-diagrams -g
 ```text
 YourVault/
 ├── agent.md                          # LLM-Wiki 運作規則與目錄權限規格
+├── automations.md                    # 選用：自動化排程總控表（obsidian-automations 使用）
 ├── 00inbox/                          # 收件匣（obsidian-daily-review / obsidian-import-card 使用）
 │   ├── cards/                        # 手機名片拍照收件匣
 │   └── _archive/                     # 自動封存區
@@ -423,7 +443,7 @@ YourVault/
 
 ## 推薦搭配的其他 Skills (Recommended Companion Skills)
 
-除了本倉庫收錄的 7 個 Skills 外，推薦一併安裝以下生態系 Skills，補齊 CLI 操作、網頁擷取、Bases 視圖與更多通用視覺化／白板創作能力：
+除了本倉庫收錄的 8 個 Skills 外，推薦一併安裝以下生態系 Skills，補齊 CLI 操作、網頁擷取、Bases 視圖與更多通用視覺化／白板創作能力：
 
 | # | Skill 名稱 | 功能與搭配情境 |
 | :---: | :--- | :--- |
@@ -446,7 +466,7 @@ YourVault/
 
 ## 既有使用者升級與版本更新指南 (Upgrading)
 
-如果你之前已經安裝過本專案，當倉庫有**既有 Skill 更新**或**新增 Skill**（例如本次新增 `obsidian-thinking-diagrams`，以及先前新增 `write-in-my-voice` 並升級 `obsidian-daily-review` v1.6、`obsidian-review` v3.2）時，請依以下 4 步驟安全更新，**確保你的筆記、範本與 OAuth 憑證完整保留**：
+如果你之前已經安裝過本專案，當倉庫有**既有 Skill 更新**或**新增 Skill**（例如本次新增 `obsidian-automations`，以及先前新增 `obsidian-thinking-diagrams`、`write-in-my-voice` 並升級 `obsidian-daily-review` v1.6、`obsidian-review` v3.2）時，請依以下 4 步驟安全更新，**確保你的筆記、範本與 OAuth 憑證完整保留**：
 
 > [!TIP]
 > **更新不會動到你的筆記資料**：Skills 安裝在 `.agents/skills/`（或全域 `~/.agents/skills/`），與你的 Obsidian 筆記（`00inbox/`、`01專案/`、`02領域/`、`wiki/`、`Daily/`、`Notes/`、`Templates/` 等）完全分離。唯一需要留意的只有放在 `obsidian-review/scripts/` 內的 Google OAuth 憑證。
@@ -466,17 +486,17 @@ YourVault/
 - **方式 A｜請 Agent 協助更新（最簡單）**：
   在你的 Vault 工作區中對 Agent 輸入：
   ```text
-  幫我將 gavintux/zenlife-obsidian 的所有 Obsidian skills 更新到最新版，並補裝新增的 obsidian-thinking-diagrams（更新前請先保留 obsidian-review/scripts 裡的 credentials.json 與 token.json）。
+  幫我將 gavintux/zenlife-obsidian 的所有 Obsidian skills 更新到最新版，並補裝新增的 obsidian-automations（更新前請先保留 obsidian-review/scripts 裡的 credentials.json 與 token.json）。
   ```
 - **方式 B｜終端機 `npx skills` 指令**：
   ```bash
   # 更新所有已安裝的 Skills 至最新版本
   npx skills update
 
-  # 補裝本倉庫「新加入」的 Skill（例如 obsidian-thinking-diagrams），或互動式重新勾選全部 Skills
+  # 補裝本倉庫「新加入」的 Skill（例如 obsidian-automations），或互動式重新勾選全部 Skills
   npx skills add gavintux/zenlife-obsidian
   ```
-  > 注意：`npx skills update` 只會更新「原本已安裝」的 Skills；若倉庫新增了全新 Skill（如 `obsidian-thinking-diagrams`），或你先前是由舊倉庫名稱 `gavintux/skills` 安裝，建議執行一次 `npx skills add gavintux/zenlife-obsidian` 補裝並同步新來源。
+  > 注意：`npx skills update` 只會更新「原本已安裝」的 Skills；若倉庫新增了全新 Skill（如 `obsidian-automations`），或你先前是由舊倉庫名稱 `gavintux/skills` 安裝，建議執行一次 `npx skills add gavintux/zenlife-obsidian` 補裝並同步新來源。
 
 ### 3. 增量補齊新結構與範本（絕不覆蓋舊資料）
 - **補建 `AboutMe` 個人基準檔**：
@@ -503,6 +523,7 @@ YourVault/
 
 ```text
 ├── skills/
+│   ├── obsidian-automations/        # 排程自動服務總控（automations.md，支援本機 Antigravity 與遠端 Linux）
 │   ├── obsidian-daily-review/       # 每日收件匣靈感彙整
 │   ├── obsidian-import-card/        # 名片照片辨識與人脈管理
 │   ├── obsidian-review/             # 日／週／月週期閉環復盤

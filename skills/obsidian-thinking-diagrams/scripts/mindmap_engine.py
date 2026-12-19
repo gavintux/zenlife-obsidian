@@ -18,7 +18,10 @@ Features:
     Sub 0.8x (16px), Level 3+ 0.7x (14px)
   - Summary brackets & rounded pill boxes (single node, sibling ranges, and
     recursive child branches off summaries)
-  - Smart perimeter routing for cross-hierarchy dashed curved links
+  - Optional explicit branch side (right/left) for asymmetric balanced layouts
+  - Standalone floating topics (detached starburst/rounded mini-mindmaps)
+  - Topic note ≡ vector badges + Obsidian native ## Element Links
+  - Smart direct & outer-perimeter routing for cross-hierarchy dashed curved links
   - Strict 8-char alphanumeric IDs for all text elements (Obsidian parser safe)
   - Automated geometric verification (overshoot, curve intersections, text overlaps)
 """
@@ -325,6 +328,8 @@ def parse_markdown_outline(md_text: str, fallback_title: str = "心智圖") -> d
     root = {"label": center_label, "children": []}
     stack = [((-1, -1), root)]
     last_heading_stack_len = 1
+    cross_links = []
+    source_note = fallback_title
 
     for idx, line in enumerate(lines):
         if idx == first_h1_idx:
@@ -332,7 +337,33 @@ def parse_markdown_outline(md_text: str, fallback_title: str = "心智圖") -> d
         stripped = line.strip()
         if not stripped:
             continue
-        # Skip blockquotes, horizontal rules, hyperlink metadata lines, pure URLs
+
+        # Parse explicit center subtitle summary: > 中心摘要：... or > 副標：...
+        m_csub = re.match(r"^>\s*(?:中心摘要|中心副標|副標|subtitle)[：:]\s*(.+?)\s*$", stripped, re.I)
+        if m_csub and not center_subtitle:
+            center_subtitle = clean_markdown_label(m_csub.group(1))[0]
+            continue
+
+        # Parse floating-topic marker right beneath a main heading: > （浮動主題）
+        if re.match(r"^>\s*[（(]?(?:浮動主題|floating(?:\s+topic)?)[）)]?\s*$", stripped, re.I):
+            if len(stack) >= 2 and stack[-1][0][0] == 0:
+                stack[-1][1]["_is_floating"] = True
+            continue
+
+        # Parse cross-hierarchy link metadata: > 關連線：A ↔ B（標籤）
+        m_rel = re.match(
+            r"^>\s*(?:關連線|relation)[：:]\s*(.+?)\s*(?:↔|<->|->)\s*(.+?)(?:\s*[（(]([^）)]+)[）)])?\s*$",
+            stripped,
+            re.I,
+        )
+        if m_rel:
+            cl = {"from": m_rel.group(1).strip(), "to": m_rel.group(2).strip()}
+            if m_rel.group(3):
+                cl["label"] = m_rel.group(3).strip()
+            cross_links.append(cl)
+            continue
+
+        # Skip other blockquotes, horizontal rules, hyperlink metadata lines, pure URLs
         if stripped.startswith((">", "---", "***", "```", "Hyperlink:")):
             continue
         if re.match(r"^https?://\S+$", stripped):
@@ -344,6 +375,9 @@ def parse_markdown_outline(md_text: str, fallback_title: str = "心智圖") -> d
             label, icon = clean_markdown_label(m_h.group(2))
             if not label:
                 continue
+            # Stop parsing outline when reaching the Topic Notes appendix section
+            if h_lvl == 2 and label in ("節點附註", "Topic Notes", "附註"):
+                break
             # If there are multiple H1s after the first H1 (like Mindomo exports),
             # treat subsequent H1s as main branches (level 1), and H2s under first H1
             # also as main branches if no parent H1 branch exists.
@@ -369,6 +403,18 @@ def parse_markdown_outline(md_text: str, fallback_title: str = "心智圖") -> d
             # Normalize tabs as 2 spaces, compute indent depth
             indent = len(raw_indent.replace("\t", "  "))
             raw_item = m_li.group(2).strip()
+
+            # Extract inline Obsidian heading/note anchor link: [[#Heading|📝]] or [[Note#Heading|📝]]
+            node_link = None
+            m_nlink = re.search(r"\s*\[\[([^\]|]+?)(?:\|📝|\|note|\|附註)\s*\]\]\s*", raw_item, re.I)
+            if m_nlink:
+                target_ref = m_nlink.group(1).strip()
+                if target_ref.startswith("#"):
+                    node_link = f"[[{source_note}{target_ref}]]"
+                else:
+                    node_link = f"[[{target_ref}]]"
+                raw_item = (raw_item[: m_nlink.start()] + " " + raw_item[m_nlink.end() :]).strip()
+
             rank = (1, indent)
             while len(stack) > last_heading_stack_len and stack[-1][0] >= rank:
                 stack.pop()
@@ -392,6 +438,8 @@ def parse_markdown_outline(md_text: str, fallback_title: str = "心智圖") -> d
                 sum_node = {"label": s_label, "children": []}
                 if s_icon:
                     sum_node["icon"] = s_icon
+                if node_link:
+                    sum_node["link"] = node_link
 
                 n_ch = len(parent["children"])
                 if n_ch == 0:
@@ -437,19 +485,50 @@ def parse_markdown_outline(md_text: str, fallback_title: str = "心智圖") -> d
             node = {"label": label, "children": []}
             if icon:
                 node["icon"] = icon
+            if node_link:
+                node["link"] = node_link
             if inline_sum:
                 node["summary"] = inline_sum
             parent["children"].append(node)
             stack.append((rank, node))
             continue
 
-    branches = root["children"]
+    branches = []
+    floating_topics = []
+    for ch in root["children"]:
+        if ch.pop("_is_floating", False):
+            floating_topics.append({
+                "label": ch["label"],
+                "side": "left",
+                "shape": "starburst",
+                "link": f"[[{source_note}#{ch['label']}]]",
+                "branches": ch.get("children") or [],
+            })
+        else:
+            branches.append(ch)
+
+    if not center_subtitle and branches:
+        # Auto-synthesize an ultra-concise 1-glance center summary from main branches (<= ~16 chars)
+        picked = []
+        acc_len = 0
+        for br in branches[:4]:
+            tok = br["label"].split("\n")[0].strip()[:4]
+            if not tok:
+                continue
+            add_len = len(tok) + (1 if picked else 0)
+            if picked and acc_len + add_len > 16:
+                break
+            picked.append(tok)
+            acc_len += add_len
+        center_subtitle = "・".join(picked)
+
     return {
         "title": f"{center_label}・心智圖",
-        "subtitle": center_subtitle,
+        "subtitle": "",
         "center": {"label": center_label, "subtitle": center_subtitle},
         "branches": branches,
-        "cross_links": [],
+        "floating_topics": floating_topics,
+        "cross_links": cross_links,
     }
 
 
@@ -521,9 +600,10 @@ class MindMapBuilder:
         fs = self._fs_for_level(level)
         tw = est_text_w(node["label"], fs)
         icon_pad = 20.0 if node.get("icon") else 0.0
+        note_pad = 18.0 if node.get("link") else 0.0
         pad = 24.0 if level == 1 else (18.0 if level == 2 else 14.0)
         min_w = 96.0 if level == 1 else (76.0 if level == 2 else 48.0)
-        return max(min_w, tw + pad + icon_pad)
+        return max(min_w, tw + pad + icon_pad + note_pad)
 
     def _summary_box_size(self, summary: dict, target_level: int):
         s_fs = min(self.fs_sub, self._fs_for_level(target_level))
@@ -648,13 +728,15 @@ class MindMapBuilder:
             }
         return el
 
-    def _add_text(self, text: str, cx: float, bottom_y: float, fs: int, color: str, align: str = "center", order=None):
+    def _add_text(self, text: str, cx: float, bottom_y: float, fs: int, color: str, align: str = "center", order=None, link: str | None = None):
         clean = sanitize_excalidraw_text(text)
         w = est_text_w(clean, fs)
         h = est_text_h(clean, fs)
         x = cx - w / 2 if align == "center" else (cx if align == "left" else cx - w)
         y = bottom_y - h
         el = self._base_el(self._gen_id8(), "text", x, y, w, h, color, bg="transparent", sw=1, roundness=None, roughness=1, order=order)
+        if link:
+            el["link"] = link
         el.update({
             "text": clean,
             "fontSize": fs,
@@ -669,10 +751,10 @@ class MindMapBuilder:
         self.elements.append(el)
         return el
 
-    def _add_text_centered(self, text: str, cx: float, cy: float, fs: int, color: str, align: str = "center", order=None):
+    def _add_text_centered(self, text: str, cx: float, cy: float, fs: int, color: str, align: str = "center", order=None, link: str | None = None):
         clean = sanitize_excalidraw_text(text)
         h = est_text_h(clean, fs)
-        return self._add_text(clean, cx, cy + h / 2.0, fs, color, align=align, order=order)
+        return self._add_text(clean, cx, cy + h / 2.0, fs, color, align=align, order=order, link=link)
 
     def _add_summary_bracket(self, eid_prefix: str, tip_x: float, y_top: float, y_bot: float, side: int, order=None):
         """Draw a smooth concave-inward parabolic bracket arc with a short horizontal center stem."""
@@ -815,6 +897,35 @@ class MindMapBuilder:
             el = self._base_el(eid, "line", cx, cy, 14, 14, stroke, bg=fill, sw=1.5, roundness=None, roughness=0, order=order)
             el.update({"points": pts, "lastCommittedPoint": None, "startBinding": None, "endBinding": None, "startArrowhead": None, "endArrowhead": None})
             self.elements.append(el)
+        elif kind == "note":
+            # Crisp 3-line document/note badge (≡) matching Mindomo's topic note indicator
+            for idx_ln, dy_ln in enumerate((-3.5, 0.0, 3.5)):
+                w_ln = 10.0 if idx_ln < 2 else 7.0
+                self._add_line(f"{eid}-l{idx_ln}", cx - 5.0, cy + dy_ln, cx - 5.0 + w_ln, cy + dy_ln, "#475569", sw=1.5, order=order)
+
+    def _add_starburst(self, eid: str, cx: float, cy: float, rx: float, ry: float, stroke: str = "#0ea5e9", bg: str = "#ffffff", order=None):
+        """Draw a crisp 10-point spiky starburst polygon for floating topic badges."""
+        n_spikes = 10
+        pts_abs = []
+        for i in range(n_spikes * 2 + 1):
+            ang = -math.pi / 2.0 + i * math.pi / n_spikes
+            scale = 1.0 if i % 2 == 0 else 0.78
+            pts_abs.append((cx + math.cos(ang) * rx * scale, cy + math.sin(ang) * ry * scale))
+        x0, y0 = pts_abs[0]
+        rel = [[round(px - x0, 1), round(py - y0, 1)] for px, py in pts_abs]
+        xs = [p[0] for p in rel]
+        ys = [p[1] for p in rel]
+        el = self._base_el(eid, "line", x0, y0, max(xs) - min(xs), max(ys) - min(ys), stroke, bg=bg, sw=2.5, roundness=None, roughness=0, order=order)
+        el.update({
+            "points": rel,
+            "lastCommittedPoint": None,
+            "startBinding": None,
+            "endBinding": None,
+            "startArrowhead": None,
+            "endArrowhead": None,
+        })
+        self.elements.append(el)
+        return el
 
     def _shift_subtree_y(self, node: dict, dy: float):
         if abs(dy) < 1e-9:
@@ -846,7 +957,8 @@ class MindMapBuilder:
                     node["_y"] = (s_ys[0] + s_ys[-1]) / 2.0
                     return node["_y"]
 
-                step = leaf_step
+                node_h = est_text_h(node["label"], self._fs_for_level(level))
+                step = max(leaf_step, node_h + 24.0)
                 for s in summaries:
                     if s.get("self_summary"):
                         _, box_h, _ = self._summary_box_size(s, level)
@@ -960,12 +1072,17 @@ class MindMapBuilder:
             self._normalize_summaries(br)
 
         # Clockwise split:
-        # First ceil(N/2) branches go to Right side (top -> bottom = 1 -> 5 o'clock)
-        # Remaining branches go to Left side (bottom -> top = 7 -> 11 o'clock -> reversed for top -> bottom layout)
-        n = len(branches)
-        split_idx = math.ceil(n / 2)
-        right_branches = branches[:split_idx]
-        left_branches = list(reversed(branches[split_idx:]))
+        # If branches explicitly specify side ("right" | "left"), honor it (keeping
+        # clockwise order: right top->bottom, left bottom->top -> reversed for layout).
+        # Otherwise default to first ceil(N/2) on Right, remaining reversed on Left.
+        if any(br.get("side") in ("right", "left") for br in branches):
+            right_branches = [br for br in branches if br.get("side", "right") == "right"]
+            left_branches = list(reversed([br for br in branches if br.get("side") == "left"]))
+        else:
+            n = len(branches)
+            split_idx = math.ceil(n / 2)
+            right_branches = branches[:split_idx]
+            left_branches = list(reversed(branches[split_idx:]))
 
         top_y = 205.0
         r_bottom = self._assign_tree_ys(right_branches, top_y) if right_branches else top_y
@@ -1020,7 +1137,8 @@ class MindMapBuilder:
         center_sub = sanitize_excalidraw_text(center_cfg.get("subtitle") or "")
 
         label_h = est_text_h(center_label, self.fs_center)
-        cw = max(210.0, est_text_w(center_label, self.fs_center) + 64.0)
+        sub_w_req = (est_text_w(center_sub, self.fs_leaf) + 48.0) if center_sub else 0.0
+        cw = max(210.0, est_text_w(center_label, self.fs_center) + 64.0, sub_w_req)
         if center_sub:
             sub_h = est_text_h(center_sub, self.fs_leaf)
             ch = max(92.0, label_h + sub_h + 44.0)
@@ -1086,17 +1204,28 @@ class MindMapBuilder:
                 th = est_text_h(node["label"], fs)
                 y_gap = 5 if level == 1 else 4
                 icon = node.get("icon")
-                if icon:
+                link = node.get("link")
+                if icon or link:
+                    icon_cy = ny - y_gap - min(11.0, th / 2.0)
                     if side == 1:
                         text_cx = in_x + 7.0 + tw / 2.0
-                        icon_cx = out_x - 10.0
+                        cursor_x = out_x - 9.0
+                        if link:
+                            self._add_icon("note", f"note-{uid}", cursor_x, icon_cy, pal["line"], pal["fill"], order=ord_val)
+                            cursor_x -= 17.0
+                        if icon:
+                            self._add_icon(icon, f"ico-{uid}", cursor_x, icon_cy, pal["line"], pal["fill"], order=ord_val)
                     else:
                         text_cx = in_x - 7.0 - tw / 2.0
-                        icon_cx = out_x + 10.0
-                    self._add_text(node["label"], text_cx, ny - y_gap, fs, pal["text"], order=ord_val)
-                    self._add_icon(icon, f"ico-{uid}", icon_cx, ny - 11, pal["line"], pal["fill"], order=ord_val)
+                        cursor_x = out_x + 9.0
+                        if link:
+                            self._add_icon("note", f"note-{uid}", cursor_x, icon_cy, pal["line"], pal["fill"], order=ord_val)
+                            cursor_x += 17.0
+                        if icon:
+                            self._add_icon(icon, f"ico-{uid}", cursor_x, icon_cy, pal["line"], pal["fill"], order=ord_val)
+                    self._add_text(node["label"], text_cx, ny - y_gap, fs, pal["text"], order=ord_val, link=link)
                 else:
-                    self._add_text(node["label"], (in_x + out_x) / 2.0, ny - y_gap, fs, pal["text"], order=ord_val)
+                    self._add_text(node["label"], (in_x + out_x) / 2.0, ny - y_gap, fs, pal["text"], order=ord_val, link=link)
 
                 self.anchors.setdefault(node["label"], []).append((out_x, in_x, ny, side, level))
 
@@ -1212,6 +1341,119 @@ class MindMapBuilder:
         render_side(right_branches, +1, order_map)
         render_side(left_branches, -1, order_map)
 
+        # === Standalone Floating Topics (e.g., Mindomo detached mini-mindmaps) ===
+        floating_topics = self.spec.get("floating_topics") or []
+        ft_ord = 3 + len(branches) * 4 + 2
+        for fi, ft in enumerate(floating_topics):
+            ft_branches = ft.get("branches") or []
+            for idx_b, fbr in enumerate(ft_branches):
+                hat = (fbr.get("hat") or "").lower()
+                if hat not in HATS:
+                    fbr["hat"] = DEFAULT_HAT_CYCLE[idx_b % len(DEFAULT_HAT_CYCLE)]
+                self._normalize_summaries(fbr)
+
+            if any(b.get("side") in ("right", "left") for b in ft_branches):
+                ft_right = [b for b in ft_branches if b.get("side", "right") == "right"]
+                ft_left = list(reversed([b for b in ft_branches if b.get("side") == "left"]))
+            else:
+                fn = len(ft_branches)
+                f_split = math.ceil(fn / 2)
+                ft_right = ft_branches[:f_split]
+                ft_left = list(reversed(ft_branches[f_split:]))
+
+            ft_label = sanitize_excalidraw_text(ft.get("label") or "浮動主題")
+            ft_fs = self.fs_main  # 20px (subordinate to main 24px center)
+            ft_w = max(96.0, est_text_w(ft_label, ft_fs) + 42.0)
+            ft_h = max(56.0, est_text_h(ft_label, ft_fs) + 28.0)
+
+            ft_top_y = 0.0
+            fr_bot = self._assign_tree_ys(ft_right, ft_top_y, leaf_step=46.0, branch_gap=26.0) if ft_right else ft_top_y
+            fl_bot = self._assign_tree_ys(ft_left, ft_top_y, leaf_step=46.0, branch_gap=26.0) if ft_left else ft_top_y
+            if ft_left and ft_right:
+                if fl_bot < fr_bot:
+                    self._rescale_side(ft_left, ft_top_y, fl_bot, fr_bot)
+                    fl_bot = fr_bot
+                elif fr_bot < fl_bot:
+                    self._rescale_side(ft_right, ft_top_y, fr_bot, fl_bot)
+                    fr_bot = fl_bot
+            ft_span_h = max(fr_bot, fl_bot) - ft_top_y
+
+            # Target Y aligned to requested vertical ratio of the main mind map
+            y_ratio = float(ft.get("y_ratio", 0.36 + fi * 0.28))
+            ft_cy = round(top_y + (bottom_y - top_y) * y_ratio, 1)
+            dy_shift = ft_cy - (ft_top_y + ft_span_h / 2.0)
+            for b in ft_right + ft_left:
+                self._shift_subtree_y(b, dy_shift)
+
+            # Compute left/right horizontal reach of this floating mini-mindmap
+            def ft_reach(br_list):
+                def _dfs(nd, lvl, acc):
+                    g = 72.0 if lvl == 2 else self._gap_for_level(lvl)
+                    r = acc + g + self._node_width(nd, lvl)
+                    best = r
+                    for ch in nd.get("children") or []:
+                        best = max(best, _dfs(ch, lvl + 1, r))
+                    return best
+                return max((_dfs(b, 2, 0.0) for b in br_list), default=0.0)
+
+            ft_r_reach = ft_reach(ft_right)
+            ft_l_reach = ft_reach(ft_left)
+
+            # Position floating topic cleanly outside the main mind map without overlap
+            def _el_bounds_x(el):
+                pts = el.get("points")
+                if pts:
+                    xs = [el["x"] + p[0] for p in pts]
+                    return min(xs), max(xs)
+                return el["x"], el["x"] + el["width"]
+
+            cur_min_x = min((_el_bounds_x(el)[0] for el in self.elements), default=0.0)
+            cur_max_x = max((_el_bounds_x(el)[1] for el in self.elements), default=cx + 400.0)
+            ft_side = (ft.get("side") or "left").lower()
+            if ft_side == "right":
+                ft_cx = round(cur_max_x + 120.0 + ft_l_reach + ft_w / 2.0, 1)
+            else:
+                ft_cx = round(cur_min_x - 120.0 - ft_r_reach - ft_w / 2.0, 1)
+
+            ft_shape = (ft.get("shape") or "starburst").lower()
+            if ft_shape == "starburst":
+                self._add_starburst(f"ft-center-{fi+1}", ft_cx, ft_cy, ft_w / 2.0 + 10.0, ft_h / 2.0 + 10.0, stroke="#0ea5e9", bg="#ffffff", order=ft_ord)
+            else:
+                self.elements.append(
+                    self._base_el(f"ft-center-{fi+1}", "rectangle", ft_cx - ft_w / 2.0, ft_cy - ft_h / 2.0, ft_w, ft_h, "#0ea5e9", bg="#f8fafc", sw=2.5, roundness={"type": 3}, order=ft_ord)
+                )
+            self._add_text_centered(ft_label, ft_cx, ft_cy, ft_fs, "#0f172a", order=ft_ord, link=ft.get("link"))
+
+            # Render floating topic branches (level 2 styling so main center stays visually dominant)
+            def render_ft_side(br_list, side: int):
+                edge_x = ft_cx + side * (ft_w / 2.0)
+                m_ft = len(br_list)
+                step_y_ft = min(18.0, (ft_h - 18.0) / max(1, m_ft - 1)) if m_ft > 1 else 0.0
+
+                def draw_ft_node(nd, lvl, px, py, bkey, pal):
+                    counter[0] += 1
+                    uid = f"{bkey}-n{counter[0]}"
+                    fs = self._fs_for_level(lvl)
+                    sw = 2.6 if lvl == 2 else self._sw_for_level(lvl)
+                    gap = 72.0 if lvl == 2 else self._gap_for_level(lvl)
+                    nw = self._node_width(nd, lvl)
+                    in_x = px + side * gap
+                    out_x = in_x + side * nw
+                    ny = nd["_y"]
+                    self._add_scurve(f"curve-{uid}", px, py, in_x, ny, pal["line"], sw=sw, order=ft_ord + 1)
+                    self._add_line(f"ul-{uid}", in_x, ny, out_x, ny, pal["line"], sw=sw, order=ft_ord + 1)
+                    self._add_text(nd["label"], (in_x + out_x) / 2.0, ny - 4, fs, pal["text"], order=ft_ord + 1, link=nd.get("link"))
+                    for ch in nd.get("children") or []:
+                        draw_ft_node(ch, lvl + 1, out_x, ny, bkey, pal)
+
+                for bi_ft, br_ft in enumerate(br_list):
+                    pal = HATS[br_ft["hat"]]
+                    sy_ft = ft_cy + (bi_ft - (m_ft - 1) / 2.0) * step_y_ft
+                    draw_ft_node(br_ft, 2, edge_x, sy_ft, f"ft{fi+1}-b{bi_ft+1}", pal)
+
+            render_ft_side(ft_right, +1)
+            render_ft_side(ft_left, -1)
+
         # === Cross-hierarchy Dashed Curved Links (Smart Perimeter Routing) ===
         cross_links = self.spec.get("cross_links") or []
         max_el_bottom = max((el["y"] + el["height"] for el in self.elements), default=bottom_y)
@@ -1249,18 +1491,43 @@ class MindMapBuilder:
             eid = f"xref-{xi + 1}"
 
             if a_side == b_side:
-                # Same side outer perimeter arc
                 y_lo, y_hi = min(a_y, b_y), max(a_y, b_y)
                 outer_x = clear_x_for_band(a_side, y_lo, y_hi, pad=66.0)
-                p0 = (a_out + a_side * 10, a_y - 4)
-                p3 = (b_out + b_side * 10, b_y - 4)
-                c1 = (outer_x, a_y + (16 if b_y > a_y else -16))
-                c2 = (outer_x, b_y + (-16 if b_y > a_y else 16))
-                self._add_dashed_arc(eid, p0, c1, c2, p3, order=xref_ord)
-                if lbl:
-                    lbl_w = est_text_w(lbl, self.fs_leaf)
-                    lbl_cx = outer_x + a_side * (lbl_w / 2 + 12)
-                    self._add_text(lbl, lbl_cx, (a_y + b_y) / 2 + 4, self.fs_leaf, "#475569", order=xref_ord)
+                outer_dist = abs(outer_x - (max(a_out, b_out) if a_side == 1 else min(a_out, b_out)))
+                use_direct = link.get("route") == "direct" or (link.get("route") != "outer" and outer_dist > 140.0)
+                if use_direct:
+                    # Local clean curve between facing vertical edges (avoids crossing child subtrees)
+                    if a_y <= b_y:
+                        t_in, t_out, t_y = a_in, a_out, a_y
+                        b_in2, b_out2, b_y2 = b_in, b_out, b_y
+                    else:
+                        t_in, t_out, t_y = b_in, b_out, b_y
+                        b_in2, b_out2, b_y2 = a_in, a_out, a_y
+                    p0 = ((t_in + t_out) / 2.0, t_y + 8.0)
+                    p3 = ((b_in2 + b_out2) / 2.0, b_y2 - 26.0)
+                    dy_loc = p3[1] - p0[1]
+                    if abs(p0[0] - p3[0]) < 24.0:
+                        bow = a_side * 24.0
+                        c1 = (p0[0] + bow, p0[1] + dy_loc * 0.30)
+                        c2 = (p3[0] + bow, p3[1] - dy_loc * 0.30)
+                    else:
+                        c1 = (p0[0], p0[1] + dy_loc * 0.45)
+                        c2 = (p3[0], p3[1] - dy_loc * 0.45)
+                    self._add_dashed_arc(eid, p0, c1, c2, p3, stroke="#2563eb", order=xref_ord)
+                    if lbl:
+                        mid_x = (p0[0] + p3[0]) / 2.0 + a_side * 28.0
+                        self._add_text(lbl, mid_x, (p0[1] + p3[1]) / 2.0 + 4, self.fs_leaf, "#475569", order=xref_ord)
+                else:
+                    # Same side outer perimeter arc
+                    p0 = (a_out + a_side * 10, a_y - 4)
+                    p3 = (b_out + b_side * 10, b_y - 4)
+                    c1 = (outer_x, a_y + (16 if b_y > a_y else -16))
+                    c2 = (outer_x, b_y + (-16 if b_y > a_y else 16))
+                    self._add_dashed_arc(eid, p0, c1, c2, p3, order=xref_ord)
+                    if lbl:
+                        lbl_w = est_text_w(lbl, self.fs_leaf)
+                        lbl_cx = outer_x + a_side * (lbl_w / 2 + 12)
+                        self._add_text(lbl, lbl_cx, (a_y + b_y) / 2 + 4, self.fs_leaf, "#475569", order=xref_ord)
             else:
                 # Across Left <-> Right: route via top arch or bottom arch
                 avg_y = (a_y + b_y) / 2.0
@@ -1297,6 +1564,19 @@ class MindMapBuilder:
             or f"順時鐘主幹「1點→11點」｜六頂思考帽：{hat_summary}｜底線節點 × 曲線分支｜字號 {self.fs_center}/{self.fs_main}/{self.fs_sub}/{self.fs_leaf}px"
         )
         self._add_text(footer, cx, max_arch_bottom + 54.0, self.fs_leaf, "#475569", order=xref_ord + 1)
+
+        # Normalize canvas coordinates so all elements stay comfortably positive (min_x >= 60)
+        def _el_min_x(el):
+            pts = el.get("points")
+            if pts:
+                return el["x"] + min(p[0] for p in pts)
+            return el["x"]
+
+        all_min_x = min((_el_min_x(el) for el in self.elements), default=60.0)
+        if all_min_x < 60.0:
+            shift_x = round(60.0 - all_min_x, 1)
+            for el in self.elements:
+                el["x"] = round(el["x"] + shift_x, 1)
 
         source_url = (
             "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/tag/2.20.4"
@@ -1471,6 +1751,11 @@ def verify_diagram(data: dict) -> dict:
 def format_obsidian_md(data: dict, compress: bool = True) -> str:
     text_els = [e for e in data["elements"] if e["type"] == "text" and not e.get("isDeleted")]
     text_section = "\n\n".join(f"{e['text']} ^{e['id']}" for e in text_els)
+    linked_els = [e for e in data["elements"] if e.get("link") and not e.get("isDeleted")]
+    links_block = ""
+    if linked_els:
+        links_body = "\n\n".join(f"{e['id']}: {e['link']}" for e in linked_els)
+        links_block = f"\n\n## Element Links\n{links_body}"
     raw_json = json.dumps(data, ensure_ascii=False, indent=2)
 
     if compress:
@@ -1492,7 +1777,7 @@ def format_obsidian_md(data: dict, compress: bool = True) -> str:
         "For more info check in plugin settings under 'Saving'\n\n"
         "# Excalidraw Data\n\n"
         "## Text Elements\n"
-        f"{text_section}\n\n"
+        f"{text_section}{links_block}\n\n"
         "%%\n"
         "## Drawing\n"
         f"{drawing_block}\n"
